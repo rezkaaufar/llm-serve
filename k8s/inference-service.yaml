@@ -1,0 +1,17 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: llm-serve
+spec:
+  predictor:
+    containers:
+      - name: llm-server
+        image: ghcr.io/you/llm-serve:latest
+        env:
+          - name: MODEL_NAME
+            value: llm-model
+          - name: LLM_BASE_URL
+            value: "https://example-llm-endpoint/v1/generate"
+        ports:
+          - containerPort: 8080
+            name: http1
