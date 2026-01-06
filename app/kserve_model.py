@@ -4,7 +4,8 @@ from typing import Any, Dict, Optional
 from kserve import Model, ModelServer
 
 from .llm import LLMClient, LLMService
-from .schemas import GenerateRequest, GenerateResponse
+from .recipe_service import RecipeRAGService
+from .schemas import GenerateRequest, GenerateResponse, RecipeSearchRequest, RecipeSearchResponse
 
 
 def build_service() -> LLMService:
@@ -23,12 +24,19 @@ class LLMKServeModel(Model):
     def __init__(self, name: Optional[str] = None, service: Optional[LLMService] = None):
         super().__init__(name=name or os.getenv("MODEL_NAME", "llm-model"))
         self.service = service or build_service()
+        self.recipe_service = RecipeRAGService()
 
     async def predict(
         self, request: Dict[str, Any], headers: Optional[Dict[str, str]] = None
     ) -> Dict[str, Any]:
+        request_type = request.get("type") or request.get("mode")
+        if (request_type == "recipe") or ("query" in request and "prompt" not in request):
+            recipe_request = RecipeSearchRequest(**request)
+            result: RecipeSearchResponse = await self.recipe_service.search(recipe_request)
+            return result.dict()
+
         generate_request = GenerateRequest(**request)
-        result: GenerateResponse = await self.service.generate(generate_request)
+        result = await self.service.generate(generate_request)
         return result.dict()
 
 

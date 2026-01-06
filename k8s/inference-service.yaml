@@ -12,6 +12,14 @@ spec:
             value: llm-model
           - name: LLM_BASE_URL
             value: "https://example-llm-endpoint/v1/generate"
+          - name: RECIPE_DATA_PATH
+            value: "/app/data/recipes.json"
+          # Uncomment and set from a secret for OpenAI reranking
+          # - name: OPENAI_API_KEY
+          #   valueFrom:
+          #     secretKeyRef:
+          #       name: openai-secret
+          #       key: api-key
         ports:
           - containerPort: 8080
             name: http1
